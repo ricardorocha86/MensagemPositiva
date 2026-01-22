@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regra para a coleção de usuários e subcoleção de mensagens
+    match /users/{email} {
+      // Permite que o usuário acesse seu próprio documento de perfil
+      allow read, write: if request.auth != null && request.auth.token.email == email;
+      
+      // Permite que o usuário acesse sua própria subcoleção de mensagens
+      match /messages/{messageId} {
+        allow read, write: if request.auth != null && request.auth.token.email == email;
+      }
+    }
+  }
+}
